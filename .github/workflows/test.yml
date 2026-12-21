@@ -1,0 +1,47 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Check bundled dist
+        if: runner.os != 'Windows'
+        run: git diff --exit-code -- dist
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm run smoke
+      - name: Run the local Action for Yarn
+        uses: ./
+        with:
+          working-directory: test/fixtures/yarn-berry
+      - run: test "$(yarn --version)" = "4.18.1"
+      - name: Run the local Action for pnpm
+        uses: ./
+        with:
+          working-directory: test/fixtures/pnpm
+      - run: test "$(pnpm --version)" = "10.15.0"

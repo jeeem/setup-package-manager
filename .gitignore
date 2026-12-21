@@ -1,0 +1,7 @@
+AGENT_CONTEXT.md
+node_modules/
+.DS_Store
+coverage/
+*.log
+.smoke/
+.test-dist/

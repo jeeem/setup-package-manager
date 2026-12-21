@@ -1,0 +1,33 @@
+name: Setup Package Manager
+description: Install the npm, Yarn, or pnpm version pinned in packageManager, including on Node 26 where Corepack is missing.
+author: Jimmy Tucker
+branding:
+  icon: package
+  color: blue
+inputs:
+  package-manager:
+    description: Package manager to install. Use auto to read package.json or the lockfile.
+    required: false
+    default: auto
+  package-manager-version:
+    description: Exact package manager version. Empty means read the pin from package.json.
+    required: false
+    default: ""
+  working-directory:
+    description: Directory that contains package.json.
+    required: false
+    default: "."
+  package-manager-file:
+    description: Manifest path, relative to working-directory.
+    required: false
+    default: package.json
+outputs:
+  package-manager:
+    description: Resolved manager, either npm, yarn, or pnpm.
+  package-manager-version:
+    description: Resolved version string.
+  cache:
+    description: Same value as package-manager, for setup-node cache.
+runs:
+  using: node24
+  main: dist/index.js

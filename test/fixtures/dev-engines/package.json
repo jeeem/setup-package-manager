@@ -1,0 +1,11 @@
+{
+  "name": "fixture-dev-engines",
+  "private": true,
+  "devEngines": {
+    "packageManager": {
+      "name": "yarn",
+      "version": "4.18.1",
+      "onFail": "download"
+    }
+  }
+}
