@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { promisify } from "node:util";
+import { runFile } from "../src/exec.js";
 import { installPackageManager } from "../src/install.js";
 import { run } from "../src/run.js";
 import {
@@ -13,8 +12,6 @@ import {
   packFakeManager,
   sha512Integrity,
 } from "./helpers.js";
-
-const execFileAsync = promisify(execFile);
 
 describe("install", () => {
   it("puts the selected yarn binary on PATH without network", async () => {
@@ -46,7 +43,7 @@ describe("install", () => {
       process.platform === "win32"
         ? path.join(installed.binDir, "yarn.cmd")
         : path.join(installed.binDir, "yarn");
-    const { stdout } = await execFileAsync(command, ["--version"]);
+    const { stdout } = await runFile(command, ["--version"]);
     assert.equal(stdout.trim(), "4.18.1");
     assert.equal(installed.version, "4.18.1");
   });
@@ -84,7 +81,7 @@ describe("install", () => {
       process.platform === "win32"
         ? path.join(installed.binDir, "pnpm.cmd")
         : path.join(installed.binDir, "pnpm");
-    const { stdout } = await execFileAsync(command, ["--version"]);
+    const { stdout } = await runFile(command, ["--version"]);
     assert.equal(stdout.trim(), "10.15.0");
   });
 
@@ -176,7 +173,7 @@ describe("install", () => {
       PATH: `${result.binDir}${path.delimiter}${process.env.PATH ?? ""}`,
     };
     const bin = process.platform === "win32" ? "yarn.cmd" : "yarn";
-    const { stdout } = await execFileAsync(bin, ["--version"], { env });
+    const { stdout } = await runFile(bin, ["--version"], { env });
     assert.equal(stdout.trim(), "4.18.1");
     await readFile(command);
   });

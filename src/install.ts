@@ -11,6 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { SetupError } from "./errors.js";
+import { runFile } from "./exec.js";
 import { verifyDownload } from "./integrity.js";
 import { pnpmNativePackage } from "./platform.js";
 import { binRelativePath, commandNames, writeShim } from "./shims.js";
@@ -263,7 +264,7 @@ async function readInstalledVersion(
       ? path.join(binDir, `${manager}.cmd`)
       : path.join(binDir, manager);
   try {
-    const { stdout } = await execFileAsync(command, ["--version"], {
+    const { stdout } = await runFile(command, ["--version"], {
       env: process.env,
     });
     const version = stdout.trim().split(/\s+/)[0];
@@ -283,7 +284,7 @@ async function readInstalledVersion(
 async function readBundledNpmVersion(): Promise<string> {
   try {
     const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
-    const { stdout } = await execFileAsync(npmCmd, ["--version"], {
+    const { stdout } = await runFile(npmCmd, ["--version"], {
       env: process.env,
     });
     return stdout.trim();

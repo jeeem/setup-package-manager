@@ -18,7 +18,7 @@
   "scripts": {
     "build": "ncc build src/index.ts -o dist --license licenses.txt",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/detect.test.js .test-dist/test/resolve.test.js .test-dist/test/install.test.js",
+    "test": "tsc -p tsconfig.test.json && node --test .test-dist/test/detect.test.js .test-dist/test/resolve.test.js .test-dist/test/install.test.js .test-dist/test/exec.test.js",
     "smoke": "tsc -p tsconfig.test.json && node .test-dist/scripts/smoke.js"
   },
   "engines": {

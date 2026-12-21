@@ -28502,7 +28502,7 @@ class SetupError extends Error {
 __nccwpck_require__.a(module, async (__webpack_handle_async_dependencies__, __webpack_async_result__) => { try {
 /* harmony import */ var _actions_core__WEBPACK_IMPORTED_MODULE_0__ = __nccwpck_require__(4281);
 /* harmony import */ var _errors_js__WEBPACK_IMPORTED_MODULE_1__ = __nccwpck_require__(3916);
-/* harmony import */ var _run_js__WEBPACK_IMPORTED_MODULE_2__ = __nccwpck_require__(2784);
+/* harmony import */ var _run_js__WEBPACK_IMPORTED_MODULE_2__ = __nccwpck_require__(7116);
 
 
 
@@ -28526,7 +28526,7 @@ __webpack_async_result__();
 
 /***/ },
 
-/***/ 2784
+/***/ 7116
 (__unused_webpack_module, __webpack_exports__, __nccwpck_require__) {
 
 
@@ -28550,6 +28550,40 @@ var core = __nccwpck_require__(4281);
 
 // EXTERNAL MODULE: ./src/errors.ts
 var errors = __nccwpck_require__(3916);
+;// ./src/exec.ts
+
+
+
+const execFileAsync = __WEBPACK_EXTERNAL_MODULE_node_util_1f093676_promisify__(__WEBPACK_EXTERNAL_MODULE_node_child_process_7aa195c7_execFile__);
+async function runFile(file, args, options = {}) {
+    const env = options.env ?? process.env;
+    if (needsWindowsCmd(file)) {
+        const command = [file, ...args].map(quoteCmdArg).join(" ");
+        const comspec = env.ComSpec || process.env.ComSpec || "cmd.exe";
+        return execFileAsync(comspec, ["/d", "/s", "/c", `"${command}"`], {
+            env,
+            windowsHide: true,
+            windowsVerbatimArguments: true,
+        });
+    }
+    return execFileAsync(file, [...args], {
+        env,
+        windowsHide: true,
+    });
+}
+function needsWindowsCmd(file) {
+    if (process.platform !== "win32")
+        return false;
+    const ext = __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.extname(file).toLowerCase();
+    return ext === ".cmd" || ext === ".bat";
+}
+function quoteCmdArg(value) {
+    if (value.length > 0 && !/[\s"&<>|^()%!]/.test(value)) {
+        return value;
+    }
+    return `"${value.replace(/"/g, '""')}"`;
+}
+
 ;// external "node:crypto"
 
 ;// ./src/integrity.ts
@@ -28685,7 +28719,8 @@ function binRelativePath(bin, command, packageName) {
 
 
 
-const execFileAsync = __WEBPACK_EXTERNAL_MODULE_node_util_1f093676_promisify__(__WEBPACK_EXTERNAL_MODULE_node_child_process_7aa195c7_execFile__);
+
+const install_execFileAsync = __WEBPACK_EXTERNAL_MODULE_node_util_1f093676_promisify__(__WEBPACK_EXTERNAL_MODULE_node_child_process_7aa195c7_execFile__);
 async function installPackageManager(options) {
     if (options.manager === "npm") {
         const version = options.version === "bundled"
@@ -28833,7 +28868,7 @@ function safeBinPath(metadata, packageName, command, manager) {
 }
 async function extractTar(archivePath, dest) {
     try {
-        await execFileAsync("tar", ["-xzf", archivePath, "-C", dest]);
+        await install_execFileAsync("tar", ["-xzf", archivePath, "-C", dest]);
     }
     catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -28845,7 +28880,7 @@ async function readInstalledVersion(manager, binDir) {
         ? __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(binDir, `${manager}.cmd`)
         : __WEBPACK_EXTERNAL_MODULE_node_path_02319fef_default__.join(binDir, manager);
     try {
-        const { stdout } = await execFileAsync(command, ["--version"], {
+        const { stdout } = await runFile(command, ["--version"], {
             env: process.env,
         });
         const version = stdout.trim().split(/\s+/)[0];
@@ -28864,7 +28899,7 @@ async function readInstalledVersion(manager, binDir) {
 async function readBundledNpmVersion() {
     try {
         const npmCmd = process.platform === "win32" ? "npm.cmd" : "npm";
-        const { stdout } = await execFileAsync(npmCmd, ["--version"], {
+        const { stdout } = await runFile(npmCmd, ["--version"], {
             env: process.env,
         });
         return stdout.trim();
